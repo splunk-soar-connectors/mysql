@@ -233,7 +233,7 @@ class MysqlConnector(BaseConnector):
             # Configure SSL certificate verification based on asset setting
             # Require an explicit opt-out for deployments that use untrusted certificates.
             verify_ssl = config.get(MYSQL_VERIFY_SERVER_CERT_JSON, True)
-            ssl_context = ssl.create_default_context()
+            ssl_context = ssl.create_default_context(cafile=self.get_ca_bundle())
             if verify_ssl is False:
                 ssl_context.check_hostname = False
                 ssl_context.verify_mode = ssl.CERT_NONE
