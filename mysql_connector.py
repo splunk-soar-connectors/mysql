@@ -116,7 +116,9 @@ class MysqlConnector(BaseConnector):
         except Exception as e:
             error_msg = self._get_error_message_from_exception(e)
             self.save_progress(f"Error: {error_msg}")
-            return action_result.set_status(phantom.APP_ERROR, MYSQL_COLUMN_LIST_ERR.format(error_msg))
+            return action_result.set_status(
+                phantom.APP_ERROR, MYSQL_COLUMN_LIST_ERR.format(error_msg)
+            )
 
         for row in cursor:
             action_result.add_data(self._cleanup_row_values(row))
@@ -124,7 +126,9 @@ class MysqlConnector(BaseConnector):
         summary = action_result.update_summary({})
         summary[MYSQL_TOTAL_ROWS_JSON] = cursor.rowcount
 
-        self.save_progress(f"Action: {self.get_action_identifier()} - Status: {phantom.APP_SUCCESS}")
+        self.save_progress(
+            f"Action: {self.get_action_identifier()} - Status: {phantom.APP_SUCCESS}"
+        )
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _handle_list_tables(self, param):
@@ -149,13 +153,17 @@ class MysqlConnector(BaseConnector):
         summary = action_result.update_summary({})
         summary[MYSQL_TOTAL_ROWS_JSON] = cursor.rowcount
 
-        self.save_progress(f"Action: {self.get_action_identifier()} - Status: {phantom.APP_SUCCESS}")
+        self.save_progress(
+            f"Action: {self.get_action_identifier()} - Status: {phantom.APP_SUCCESS}"
+        )
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _get_format_vars(self, param):
         format_vars = param.get(MYSQL_FORMAT_VARS_JSON)
         if format_vars:
-            format_vars = next(csv.reader([format_vars], quotechar='"', skipinitialspace=True, escapechar="\\"))
+            format_vars = next(
+                csv.reader([format_vars], quotechar='"', skipinitialspace=True, escapechar="\\")
+            )
         return format_vars
 
     def _handle_run_query(self, param):
@@ -174,7 +182,9 @@ class MysqlConnector(BaseConnector):
         except Exception as e:
             error_msg = self._get_error_message_from_exception(e)
             self.save_progress(f"Error: {error_msg}")
-            return action_result.set_status(phantom.APP_ERROR, MYSQL_RUN_QUERY_ERR.format(error_msg))
+            return action_result.set_status(
+                phantom.APP_ERROR, MYSQL_RUN_QUERY_ERR.format(error_msg)
+            )
 
         for row in cursor:
             action_result.add_data(self._cleanup_row_values(row))
@@ -185,7 +195,9 @@ class MysqlConnector(BaseConnector):
             except Exception as e:
                 error_msg = self._get_error_message_from_exception(e)
                 self.save_progress(f"Error: {error_msg}")
-                return action_result.set_status(phantom.APP_ERROR, MYSQL_DB_COMMIT_ERR.format(error_msg))
+                return action_result.set_status(
+                    phantom.APP_ERROR, MYSQL_DB_COMMIT_ERR.format(error_msg)
+                )
 
         summary = action_result.update_summary({})
 
@@ -195,7 +207,9 @@ class MysqlConnector(BaseConnector):
         else:
             summary[MYSQL_TOTAL_ROWS_JSON] = 0
 
-        self.save_progress(f"Action: {self.get_action_identifier()} - Status: {phantom.APP_SUCCESS}")
+        self.save_progress(
+            f"Action: {self.get_action_identifier()} - Status: {phantom.APP_SUCCESS}"
+        )
         return action_result.set_status(phantom.APP_SUCCESS, MYSQL_RUN_QUERY_SUCC)
 
     def handle_action(self, param):

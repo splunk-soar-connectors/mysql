@@ -34,7 +34,9 @@ MYSQL_SHOW_TABLE_QUERY = "SHOW TABLES;"
 
 # Status messages
 MYSQL_ERR_CODE_UNAVAILABLE = "Error code unavailable"
-MYSQL_ERR_MSG_UNAVAILABLE = "Error message unavailable. Please check the asset configuration and|or the action parameters."
+MYSQL_ERR_MSG_UNAVAILABLE = (
+    "Error message unavailable. Please check the asset configuration and|or the action parameters."
+)
 MYSQL_TEST_CONNECTIVITY_ERR = "Test Connectivity Failed"
 MYSQL_TEST_CONNECTIVITY_SUCC = "Test Connectivity Passed"
 MYSQL_INVALID_TABLE_NAME_ERR = "Table name did not pass validation"
