@@ -18,7 +18,6 @@ from pathlib import Path
 import pymysql
 from pymysql.constants import CLIENT, CR
 
-
 MODULE_PATH = Path(__file__).resolve().parents[1] / "mysql_tls.py"
 SPEC = importlib.util.spec_from_file_location("mysql_tls", MODULE_PATH)
 assert SPEC is not None and SPEC.loader is not None
