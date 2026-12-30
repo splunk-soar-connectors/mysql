@@ -26,7 +26,7 @@ import pymysql
 from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
-from mysql_consts import *
+import mysql_consts as consts
 from mysql_tls import TlsRequiredConnection
 
 
@@ -54,8 +54,8 @@ class MysqlConnector(BaseConnector):
         :return: error message
         """
 
-        error_code = MYSQL_ERR_CODE_UNAVAILABLE
-        error_msg = MYSQL_ERR_MSG_UNAVAILABLE
+        error_code = consts.MYSQL_ERR_CODE_UNAVAILABLE
+        error_msg = consts.MYSQL_ERR_MSG_UNAVAILABLE
 
         try:
             if e.args:
@@ -86,17 +86,17 @@ class MysqlConnector(BaseConnector):
         # to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        self.save_progress(MYSQL_TEST_DB_CONNECTION_MSG)
+        self.save_progress(consts.MYSQL_TEST_DB_CONNECTION_MSG)
         cursor = self._my_connection.cursor()
 
-        query = MYSQL_VERSION_QUERY
+        query = consts.MYSQL_VERSION_QUERY
 
         cursor.execute(query)
         if cursor:
-            self.save_progress(MYSQL_TEST_CONNECTIVITY_SUCC)
+            self.save_progress(consts.MYSQL_TEST_CONNECTIVITY_SUCC)
             return action_result.set_status(phantom.APP_SUCCESS)
         else:
-            return action_result.set_status(phantom.APP_ERROR, MYSQL_DB_CONNECTION_ERR)
+            return action_result.set_status(phantom.APP_ERROR, consts.MYSQL_DB_CONNECTION_ERR)
 
     def _handle_list_columns(self, param):
         self.save_progress(f"In action handler for: {self.get_action_identifier()}")
@@ -105,11 +105,11 @@ class MysqlConnector(BaseConnector):
         # to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        my_table = param[MYSQL_TABLE_NAME_JSON]
+        my_table = param[consts.MYSQL_TABLE_NAME_JSON]
         if not re.match(r"^[a-zA-Z0-9$_]+$", my_table):
-            return action_result.set_status(phantom.APP_ERROR, MYSQL_INVALID_TABLE_NAME_ERR)
+            return action_result.set_status(phantom.APP_ERROR, consts.MYSQL_INVALID_TABLE_NAME_ERR)
 
-        query = MYSQL_DESCRIBE_TABLE_QUERY.format(my_table)
+        query = consts.MYSQL_DESCRIBE_TABLE_QUERY.format(my_table)
         cursor = self._my_connection.cursor(pymysql.cursors.DictCursor)
         try:
             cursor.execute(query)
@@ -117,14 +117,14 @@ class MysqlConnector(BaseConnector):
             error_msg = self._get_error_message_from_exception(e)
             self.save_progress(f"Error: {error_msg}")
             return action_result.set_status(
-                phantom.APP_ERROR, MYSQL_COLUMN_LIST_ERR.format(error_msg)
+                phantom.APP_ERROR, consts.MYSQL_COLUMN_LIST_ERR.format(error_msg)
             )
 
         for row in cursor:
             action_result.add_data(self._cleanup_row_values(row))
 
         summary = action_result.update_summary({})
-        summary[MYSQL_TOTAL_ROWS_JSON] = cursor.rowcount
+        summary[consts.MYSQL_TOTAL_ROWS_JSON] = cursor.rowcount
 
         self.save_progress(
             f"Action: {self.get_action_identifier()} - Status: {phantom.APP_SUCCESS}"
@@ -138,7 +138,7 @@ class MysqlConnector(BaseConnector):
         # to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        query = MYSQL_SHOW_TABLE_QUERY
+        query = consts.MYSQL_SHOW_TABLE_QUERY
         cursor = self._my_connection.cursor(pymysql.cursors.DictCursor)
         cursor.execute(query)
         for row in cursor:
@@ -151,7 +151,7 @@ class MysqlConnector(BaseConnector):
             action_result.add_data(row)
 
         summary = action_result.update_summary({})
-        summary[MYSQL_TOTAL_ROWS_JSON] = cursor.rowcount
+        summary[consts.MYSQL_TOTAL_ROWS_JSON] = cursor.rowcount
 
         self.save_progress(
             f"Action: {self.get_action_identifier()} - Status: {phantom.APP_SUCCESS}"
@@ -159,7 +159,7 @@ class MysqlConnector(BaseConnector):
         return action_result.set_status(phantom.APP_SUCCESS)
 
     def _get_format_vars(self, param):
-        format_vars = param.get(MYSQL_FORMAT_VARS_JSON)
+        format_vars = param.get(consts.MYSQL_FORMAT_VARS_JSON)
         if format_vars:
             format_vars = next(
                 csv.reader([format_vars], quotechar='"', skipinitialspace=True, escapechar="\\")
@@ -173,7 +173,7 @@ class MysqlConnector(BaseConnector):
         # to represent the action for this param
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        my_query = param.get(MYSQL_QUERY_JSON)
+        my_query = param.get(consts.MYSQL_QUERY_JSON)
         format_vars = self._get_format_vars(param)
 
         cursor = self._my_connection.cursor(pymysql.cursors.DictCursor)
@@ -183,34 +183,34 @@ class MysqlConnector(BaseConnector):
             error_msg = self._get_error_message_from_exception(e)
             self.save_progress(f"Error: {error_msg}")
             return action_result.set_status(
-                phantom.APP_ERROR, MYSQL_RUN_QUERY_ERR.format(error_msg)
+                phantom.APP_ERROR, consts.MYSQL_RUN_QUERY_ERR.format(error_msg)
             )
 
         for row in cursor:
             action_result.add_data(self._cleanup_row_values(row))
 
-        if not param.get(MYSQL_NO_COMMIT_JSON, False):
+        if not param.get(consts.MYSQL_NO_COMMIT_JSON, False):
             try:
                 self._my_connection.commit()
             except Exception as e:
                 error_msg = self._get_error_message_from_exception(e)
                 self.save_progress(f"Error: {error_msg}")
                 return action_result.set_status(
-                    phantom.APP_ERROR, MYSQL_DB_COMMIT_ERR.format(error_msg)
+                    phantom.APP_ERROR, consts.MYSQL_DB_COMMIT_ERR.format(error_msg)
                 )
 
         summary = action_result.update_summary({})
 
         # cursor.rowcount returns -1 if no rows returned
         if cursor.rowcount > 0:
-            summary[MYSQL_TOTAL_ROWS_JSON] = cursor.rowcount
+            summary[consts.MYSQL_TOTAL_ROWS_JSON] = cursor.rowcount
         else:
-            summary[MYSQL_TOTAL_ROWS_JSON] = 0
+            summary[consts.MYSQL_TOTAL_ROWS_JSON] = 0
 
         self.save_progress(
             f"Action: {self.get_action_identifier()} - Status: {phantom.APP_SUCCESS}"
         )
-        return action_result.set_status(phantom.APP_SUCCESS, MYSQL_RUN_QUERY_SUCC)
+        return action_result.set_status(phantom.APP_SUCCESS, consts.MYSQL_RUN_QUERY_SUCC)
 
     def handle_action(self, param):
         ret_val = phantom.APP_SUCCESS
@@ -220,16 +220,16 @@ class MysqlConnector(BaseConnector):
 
         self.debug_print("action_id", self.get_action_identifier())
 
-        if action_id == MYSQL_TEST_CONNECTIVITY_ACTION:
+        if action_id == consts.MYSQL_TEST_CONNECTIVITY_ACTION:
             ret_val = self._handle_test_connectivity(param)
 
-        elif action_id == MYSQL_LIST_COLUMNS_ACTION:
+        elif action_id == consts.MYSQL_LIST_COLUMNS_ACTION:
             ret_val = self._handle_list_columns(param)
 
-        elif action_id == MYSQL_LIST_TABLES_ACTION:
+        elif action_id == consts.MYSQL_LIST_TABLES_ACTION:
             ret_val = self._handle_list_tables(param)
 
-        elif action_id == MYSQL_RUN_QUERY_ACTION:
+        elif action_id == consts.MYSQL_RUN_QUERY_ACTION:
             ret_val = self._handle_run_query(param)
 
         return ret_val
@@ -242,32 +242,32 @@ class MysqlConnector(BaseConnector):
         # get the asset config
         config = self.get_config()
 
-        self.save_progress(MYSQL_INIT_DB_CONNECTION_MSG)
+        self.save_progress(consts.MYSQL_INIT_DB_CONNECTION_MSG)
         try:
             # Configure SSL certificate verification based on asset setting
             # Require an explicit opt-out for deployments that use untrusted certificates.
-            verify_ssl = config.get(MYSQL_VERIFY_SERVER_CERT_JSON, True)
+            verify_ssl = config.get(consts.MYSQL_VERIFY_SERVER_CERT_JSON, True)
             ssl_context = ssl.create_default_context()
             if verify_ssl is False:
                 ssl_context.check_hostname = False
                 ssl_context.verify_mode = ssl.CERT_NONE
             self._my_connection = TlsRequiredConnection(
-                user=config[MYSQL_USERNAME_JSON],
-                password=config[MYSQL_PASSWORD_JSON],
-                database=config[MYSQL_DATABASE_JSON],
-                host=config[MYSQL_HOST_JSON],
+                user=config[consts.MYSQL_USERNAME_JSON],
+                password=config[consts.MYSQL_PASSWORD_JSON],
+                database=config[consts.MYSQL_DATABASE_JSON],
+                host=config[consts.MYSQL_HOST_JSON],
                 ssl=ssl_context,
             )
             # self._my_connection.autocommit = True
         except pymysql.Error as e:
             error_msg = self._get_error_message_from_exception(e)
-            if self.get_action_identifier() == MYSQL_TEST_CONNECTIVITY_ACTION:
-                self.save_progress(MYSQL_DB_LOGIN_ERR.format(error_msg))
-                self.set_status(phantom.APP_ERROR, MYSQL_TEST_CONNECTIVITY_ERR)
+            if self.get_action_identifier() == consts.MYSQL_TEST_CONNECTIVITY_ACTION:
+                self.save_progress(consts.MYSQL_DB_LOGIN_ERR.format(error_msg))
+                self.set_status(phantom.APP_ERROR, consts.MYSQL_TEST_CONNECTIVITY_ERR)
             else:
-                self.set_status(phantom.APP_ERROR, MYSQL_DB_LOGIN_ERR.format(error_msg))
+                self.set_status(phantom.APP_ERROR, consts.MYSQL_DB_LOGIN_ERR.format(error_msg))
             return phantom.APP_ERROR
-        self.save_progress(MYSQL_DB_CONNECTION_SUCC)
+        self.save_progress(consts.MYSQL_DB_CONNECTION_SUCC)
 
         return phantom.APP_SUCCESS
 
