@@ -4,7 +4,7 @@ Publisher: Splunk <br>
 Connector Version: 3.0.1 <br>
 Product Vendor: Oracle Corporation <br>
 Product Name: MySQL <br>
-Minimum Product Version: 5.1.0
+Minimum Product Version: 7.0.0
 
 This app supports investigative actions against a MySQL database
 
