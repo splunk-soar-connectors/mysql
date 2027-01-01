@@ -64,7 +64,7 @@ class MysqlConnector(BaseConnector):
                     error_msg = e.args[1]
                 elif len(e.args) == 1:
                     error_msg = e.args[0]
-        except:
+        except BaseException:
             pass
 
         return f"Error Code: {error_code}. Error Message: {error_msg}"
