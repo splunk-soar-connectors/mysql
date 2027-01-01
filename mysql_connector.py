@@ -1,4 +1,4 @@
-# File: mysql_connector.py
+# This source file is mysql_connector.py.
 #
 # Copyright (c) 2017-2026 Splunk Inc.
 #
@@ -258,7 +258,6 @@ class MysqlConnector(BaseConnector):
                 host=config[consts.MYSQL_HOST_JSON],
                 ssl=ssl_context,
             )
-            # self._my_connection.autocommit = True
         except pymysql.Error as e:
             error_msg = self._get_error_message_from_exception(e)
             if self.get_action_identifier() == consts.MYSQL_TEST_CONNECTIVITY_ACTION:

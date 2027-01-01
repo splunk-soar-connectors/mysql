@@ -1,4 +1,4 @@
-# File: mysql_tls.py
+# This source file is mysql_tls.py.
 #
 # Copyright (c) 2026 Splunk Inc.
 #
