@@ -31,7 +31,7 @@ class TlsPolicyTests(unittest.TestCase):
         with self.assertRaises(pymysql.err.OperationalError) as exc_info:
             require_tls_capability(0)
 
-        self.assertEqual(exc_info.exception.args[0], CR.CR_SSL_CONNECTION_ERROR)
+        assert exc_info.exception.args[0] == CR.CR_SSL_CONNECTION_ERROR
 
     def test_tls_capability_allows_encrypted_handshake(self):
         require_tls_capability(CLIENT.SSL)
